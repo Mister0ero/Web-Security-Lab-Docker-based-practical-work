@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: tp5_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tp5db
+      MYSQL_USER: tp5user
+      MYSQL_PASSWORD: tp5pass
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck: 
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: ./web
+    container_name: tp5_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./www:/var/www/html
+    ports:
+      - "8080:80"
+  attacker:
+    image: php:8.2-apache
+    container_name: tp5_attacker
+    restart: unless-stopped
+    volumes:
+      - ./attacker:/var/www/html
+    ports:
+      - "8081:80"
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: tp5_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8082:80"
+
+volumes:
+  db_data:

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Page piégée - contre la version sécurisée</title></head>
+<body>
+    <h1>Test contre la version sécurisée</h1>
+    <p>
+        Cette page tente la même attaque, mais contre <code>vulnerable_site_secure.php</code>.
+        Elle doit échouer car : (1) l'endpoint sécurisé n'accepte que du POST,
+        et (2) elle ne connaît pas le jeton CSRF secret de la victime.
+    </p>
+
+    <!--
+        Même en forgeant un formulaire POST auto-soumis, l'attaquant ne peut
+        pas devinir la valeur du csrf_token de la victime.
+    -->
+    <form id="f" action="http://localhost:8080/csrf/vulnerable_site_secure.php" method="POST">
+        <input type="hidden" name="new_password" value="hacked123">
+        <input type="hidden" name="csrf_token" value="valeur-inventee-par-lattaquant">
+    </form>
+    <script>document.getElementById('f').submit();</script>
+</body>
+</html>
